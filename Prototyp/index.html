@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KiezConnect - Nachbarschaftshilfe</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+        }
+
+        :root {
+            --primary: #4A90D9;
+            --primary-dark: #3A7BC8;
+            --secondary: #6BB772;
+            --danger: #E74C3C;
+            --warning: #F39C12;
+            --gray: #95A5A6;
+            --light-gray: #ECF0F1;
+            --dark: #2C3E50;
+            --white: #FFFFFF;
+            --shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        body {
+            background-color: #F5F7FA;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: var(--white);
+            padding: 16px 20px;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .user-info {
+            font-size: 14px;
+            color: var(--dark);
+        }
+
+        /* Navigation */
+        .nav-tabs {
+            display: flex;
+            background: var(--white);
+            border-bottom: 1px solid var(--light-gray);
+            padding: 0 20px;
+        }
+
+        .nav-tab {
+            padding: 16px 20px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            color: var(--gray);
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .nav-tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .nav-tab:hover {
+            color: var(--primary);
+        }
+
+        /* Screens */
+        .screen {
+            display: none;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .card-category {
+            background: var(--primary);
+            color: var(--white);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .card-meta {
+            display: flex;
+            gap: 16px;
+            color: var(--gray);
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .card-description {
+            color: var(--dark);
+            line-height: 1.6;
+            margin-bottom: 16px;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 24px;
+            border-radius: 8px;
+            border: none;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: var(--light-gray);
+            color: var(--dark);
+        }
+
+        .btn-secondary:hover {
+            background: #DDD;
+        }
+
+        .btn-success {
+            background: var(--secondary);
+            color: var(--white);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: var(--white);
+        }
+
+        .btn-block {
+            width: 100%;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid var(--light-gray);
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.2s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid var(--light-gray);
+            border-radius: 8px;
+            font-size: 16px;
+            background: var(--white);
+        }
+
+        /* Auth Screens */
+        .auth-container {
+            max-width: 400px;
+            margin: 60px auto;
+            padding: 40px;
+        }
+
+        .auth-title {
+            font-size: 28px;
+            text-align: center;
+            margin-bottom: 8px;
+            color: var(--dark);
+        }
+
+        .auth-subtitle {
+            text-align: center;
+            color: var(--gray);
+            margin-bottom: 32px;
+        }
+
+        .auth-switch {
+            text-align: center;
+            margin-top: 24px;
+            color: var(--gray);
+        }
+
+        .auth-switch a {
+            color: var(--primary);
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        /* Chat */
+        .chat-container {
+            height: calc(100vh - 200px);
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            background: var(--light-gray);
+            border-radius: 12px;
+            margin-bottom: 16px;
+        }
+
+        .chat-message {
+            margin-bottom: 16px;
+            max-width: 80%;
+        }
+
+        .chat-message.sent {
+            margin-left: auto;
+        }
+
+        .chat-message-bubble {
+            padding: 12px 16px;
+            border-radius: 16px;
+            line-height: 1.5;
+        }
+
+        .chat-message.received .chat-message-bubble {
+            background: var(--white);
+            border-bottom-left-radius: 4px;
+        }
+
+        .chat-message.sent .chat-message-bubble {
+            background: var(--primary);
+            color: var(--white);
+            border-bottom-right-radius: 4px;
+        }
+
+        .chat-message-time {
+            font-size: 12px;
+            color: var(--gray);
+            margin-top: 4px;
+        }
+
+        .chat-input-container {
+            display: flex;
+            gap: 12px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 14px 16px;
+            border: 2px solid var(--light-gray);
+            border-radius: 24px;
+            font-size: 16px;
+        }
+
+        .chat-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        /* Rating */
+        .rating-container {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .rating-stars {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin: 24px 0;
+        }
+
+        .rating-star {
+            font-size: 40px;
+            color: var(--light-gray);
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .rating-star.active {
+            color: var(--warning);
+        }
+
+        .rating-star:hover {
+            color: var(--warning);
+        }
+
+        /* Status Badges */
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-open {
+            background: #E8F5E9;
+            color: #2E7D32;
+        }
+
+        .status-accepted {
+            background: #E3F2FD;
+            color: #1565C0;
+        }
+
+        .status-completed {
+            background: #FFF3E0;
+            color: #E65100;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--gray);
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+
+        /* Filter */
+        .filter-bar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-chip {
+            padding: 8px 16px;
+            background: var(--white);
+            border: 2px solid var(--light-gray);
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-chip.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: var(--white);
+        }
+
+        /* FAB */
+        .fab {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 60px;
+            height: 60px;
+            border-radius: 30px;
+            background: var(--primary);
+            color: var(--white);
+            font-size: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(74, 144, 217, 0.4);
+            border: none;
+        }
+
+        .fab:hover {
+            background: var(--primary-dark);
+            transform: scale(1.05);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 24px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--gray);
+        }
+
+        /* Notifications */
+        .notification {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            background: var(--white);
+            padding: 16px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 300;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .notification.success {
+            border-left: 4px solid var(--secondary);
+        }
+
+        .notification.error {
+            border-left: 4px solid var(--danger);
+        }
+
+        .notification.info {
+            border-left: 4px solid var(--primary);
+        }
+
+        /* Profile */
+        .profile-header {
+            text-align: center;
+            padding: 32px;
+            background: var(--white);
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: var(--white);
+            font-size: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+        }
+
+        .profile-name {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .profile-meta {
+            color: var(--gray);
+        }
+
+        .profile-stats {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 20px;
+        }
+
+        .profile-stat {
+            text-align: center;
+        }
+
+        .profile-stat-value {
+            font-size: 28px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .profile-stat-label {
+            font-size: 14px;
+            color: var(--gray);
+        }
+
+        /* Tabs content */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Offer card */
+        .offer-card {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border: 2px solid var(--light-gray);
+        }
+
+        .offer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .offer-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .offer-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--secondary);
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .offer-rating {
+            color: var(--warning);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header" id="mainHeader" style="display: none;">
+        <div class="logo">KiezConnect</div>
+        <div class="header-actions">
+            <span class="user-info" id="userInfo"></span>
+            <button class="btn btn-secondary" onclick="logout()">Logout</button>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="nav-tabs" id="mainNav" style="display: none;">
+        <div class="nav-tab active" data-tab="home" onclick="switchTab('home')">Hilfsanfragen</div>
+        <div class="nav-tab" data-tab="myrequests" onclick="switchTab('myrequests')">Meine Anfragen</div>
+        <div class="nav-tab" data-tab="offers" onclick="switchTab('offers')">Meine Angebote</div>
+        <div class="nav-tab" data-tab="profile" onclick="switchTab('profile')">Profil</div>
+    </nav>
+
+    <!-- Login Screen -->
+    <div class="screen active" id="loginScreen">
+        <div class="auth-container">
+            <h1 class="auth-title">KiezConnect</h1>
+            <p class="auth-subtitle">Nachbarschaftshilfe in deiner Nähe</p>
+            
+            <div class="form-group">
+                <label class="form-label">E-Mail</label>
+                <input type="email" class="form-input" id="loginEmail" placeholder="deine@email.de">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Passwort</label>
+                <input type="password" class="form-input" id="loginPassword" placeholder="Passwort">
+            </div>
+            
+            <button class="btn btn-primary btn-block" onclick="login()">Anmelden</button>
+            
+            <p class="auth-switch">
+                Noch kein Konto? <a onclick="showScreen('registerScreen')">Registrieren</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Register Screen -->
+    <div class="screen" id="registerScreen">
+        <div class="auth-container">
+            <h1 class="auth-title">Registrieren</h1>
+            <p class="auth-subtitle">Erstelle dein Konto</p>
+            
+            <div class="form-group">
+                <label class="form-label">Name</label>
+                <input type="text" class="form-input" id="registerName" placeholder="Dein Name">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">E-Mail</label>
+                <input type="email" class="form-input" id="registerEmail" placeholder="deine@email.de">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Telefon</label>
+                <input type="tel" class="form-input" id="registerPhone" placeholder="+49 123 456789">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Viertel</label>
+                <select class="form-select" id="registerDistrict">
+                    <option value="">Viertel auswählen</option>
+                    <option value="Mitte">Mitte</option>
+                    <option value="Kreuzberg">Kreuzberg</option>
+                    <option value="Neukölln">Neukölln</option>
+                    <option value="Friedrichshain">Friedrichshain</option>
+                    <option value="Prenzlauer Berg">Prenzlauer Berg</option>
+                    <option value="Wedding">Wedding</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Passwort</label>
+                <input type="password" class="form-input" id="registerPassword" placeholder="Passwort">
+            </div>
+            
+            <button class="btn btn-primary btn-block" onclick="register()">Registrieren</button>
+            
+            <p class="auth-switch">
+                Bereits ein Konto? <a onclick="showScreen('loginScreen')">Anmelden</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Home Screen -->
+    <div class="screen" id="homeScreen">
+        <div class="filter-bar">
+            <div class="filter-chip active" onclick="filterRequests('all')">Alle</div>
+            <div class="filter-chip" onclick="filterRequests('Handwerk')">Handwerk</div>
+            <div class="filter-chip" onclick="filterRequests('Transport')">Transport</div>
+            <div class="filter-chip" onclick="filterRequests('Einkaufen')">Einkaufen</div>
+            <div class="filter-chip" onclick="filterRequests('Gartenarbeit')">Gartenarbeit</div>
+            <div class="filter-chip" onclick="filterRequests('Sonstiges')">Sonstiges</div>
+        </div>
+        
+        <div id="requestsList"></div>
+    </div>
+
+    <!-- My Requests Screen -->
+    <div class="screen" id="myrequestsScreen">
+        <h2 style="margin-bottom: 20px;">Meine Hilfsanfragen</h2>
+        <div id="myRequestsList"></div>
+    </div>
+
+    <!-- Offers Screen -->
+    <div class="screen" id="offersScreen">
+        <h2 style="margin-bottom: 20px;">Meine Angebote</h2>
+        <div id="myOffersList"></div>
+    </div>
+
+    <!-- Profile Screen -->
+    <div class="screen" id="profileScreen">
+        <div class="profile-header">
+            <div class="profile-avatar" id="profileAvatar">N</div>
+            <div class="profile-name" id="profileName">Name</div>
+            <div class="profile-meta" id="profileMeta">Viertel</div>
+            <div class="profile-stats">
+                <div class="profile-stat">
+                    <div class="profile-stat-value" id="statHelpsGiven">0</div>
+                    <div class="profile-stat-label">Hilfen gegeben</div>
+                </div>
+                <div class="profile-stat">
+                    <div class="profile-stat-value" id="statHelpsReceived">0</div>
+                    <div class="profile-stat-label">Hilfen erhalten</div>
+                </div>
+                <div class="profile-stat">
+                    <div class="profile-stat-value" id="statRating">-</div>
+                    <div class="profile-stat-label">Bewertung</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h3 style="margin-bottom: 16px;">Meine Bewertungen</h3>
+            <div id="reviewsList"></div>
+        </div>
+    </div>
+
+    <!-- Request Detail Screen -->
+    <div class="screen" id="requestDetailScreen">
+        <button class="btn btn-secondary" onclick="switchTab('home')" style="margin-bottom: 20px;">← Zurück</button>
+        <div id="requestDetailContent"></div>
+    </div>
+
+    <!-- Chat Screen -->
+    <div class="screen" id="chatScreen">
+        <button class="btn btn-secondary" onclick="goBack()" style="margin-bottom: 20px;">← Zurück</button>
+        <div class="chat-container">
+            <div class="chat-header" id="chatHeader" style="margin-bottom: 16px;">
+                <h3>Chat mit <span id="chatPartnerName"></span></h3>
+            </div>
+            <div class="chat-messages" id="chatMessages"></div>
+            <div class="chat-input-container">
+                <input type="text" class="chat-input" id="chatInput" placeholder="Nachricht eingeben..." onkeypress="handleChatKeypress(event)">
+                <button class="btn btn-primary" onclick="sendMessage()">Senden</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rating Screen -->
+    <div class="screen" id="ratingScreen">
+        <div class="card">
+            <h2 style="margin-bottom: 20px;">Bewertung abgeben</h2>
+            <div class="rating-container">
+                <p>Wie war deine Erfahrung mit <span id="ratingUserName"></span>?</p>
+                <div class="rating-stars" id="ratingStars">
+                    <span class="rating-star" data-rating="1" onclick="setRating(1)">★</span>
+                    <span class="rating-star" data-rating="2" onclick="setRating(2)">★</span>
+                    <span class="rating-star" data-rating="3" onclick="setRating(3)">★</span>
+                    <span class="rating-star" data-rating="4" onclick="setRating(4)">★</span>
+                    <span class="rating-star" data-rating="5" onclick="setRating(5)">★</span>
+                </div>
+                <textarea class="form-input" id="ratingComment" placeholder="Kommentar (optional)" rows="3"></textarea>
+                <button class="btn btn-primary" onclick="submitRating()" style="margin-top: 20px;">Bewertung absenden</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FAB for new request -->
+    <button class="fab" id="newRequestFab" onclick="showNewRequestModal()" style="display: none;">+</button>
+
+    <!-- New Request Modal -->
+    <div class="modal-overlay" id="newRequestModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Neue Hilfsanfrage</h3>
+                <span class="modal-close" onclick="closeModal('newRequestModal')">×</span>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Titel</label>
+                <input type="text" class="form-input" id="newRequestTitle" placeholder="z.B. Hilfe beim Regal aufbauen">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Kategorie</label>
+                <select class="form-select" id="newRequestCategory">
+                    <option value="Handwerk">Handwerk</option>
+                    <option value="Transport">Transport</option>
+                    <option value="Einkaufen">Einkaufen</option>
+                    <option value="Gartenarbeit">Gartenarbeit</option>
+                    <option value="Sonstiges">Sonstiges</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Beschreibung</label>
+                <textarea class="form-input" id="newRequestDescription" placeholder="Beschreibe, wobei du Hilfe brauchst..." rows="4"></textarea>
+            </div>
+            
+            <button class="btn btn-primary btn-block" onclick="createRequest()">Anfrage erstellen</button>
+        </div>
+    </div>
+
+    <!-- New Offer Modal -->
+    <div class="modal-overlay" id="newOfferModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Angebot abgeben</h3>
+                <span class="modal-close" onclick="closeModal('newOfferModal')">×</span>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Nachricht an den Hilfesuchenden</label>
+                <textarea class="form-input" id="offerMessage" placeholder="Beschreibe, wie du helfen kannst..." rows="4"></textarea>
+            </div>
+            
+            <button class="btn btn-primary btn-block" onclick="createOffer()">Angebot absenden</button>
+        </div>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="notificationContainer"></div>
+
+    <script>
+        // ==================== DATA STORE ====================
+        let currentUser = null;
+        let currentFilter = 'all';
+        let currentRequestId = null;
+        let currentChatPartner = null;
+        let currentRatingTarget = null;
+        let selectedRating = 0;
+
+        // Mock Data
+        const mockUsers = [
+            { id: 'u1', name: 'Maria Schmidt', email: 'maria@test.de', phone: '+49123456789', district: 'Mitte', password: 'test', rating: 4.8, helpsGiven: 12, helpsReceived: 3 },
+            { id: 'u2', name: 'Heinrich Müller', email: 'heinrich@test.de', phone: '+49123456790', district: 'Kreuzberg', password: 'test', rating: 4.9, helpsGiven: 25, helpsReceived: 8 },
+            { id: 'u3', name: 'Anna Weber', email: 'anna@test.de', phone: '+49123456791', district: 'Neukölln', password: 'test', rating: 4.5, helpsGiven: 7, helpsReceived: 2 },
+            { id: 'u4', name: 'Thomas Fischer', email: 'thomas@test.de', phone: '+49123456792', district: 'Friedrichshain', password: 'test', rating: 4.7, helpsGiven: 15, helpsReceived: 5 },
+            { id: 'u5', name: 'Lisa Braun', email: 'lisa@test.de', phone: '+49123456793', district: 'Prenzlauer Berg', password: 'test', rating: 4.6, helpsGiven: 9, helpsReceived: 4 }
+        ];
+
+        const mockRequests = [
+            { id: 'r1', userId: 'u1', title: 'Hilfe beim Regal aufbauen', category: 'Handwerk', description: 'Ich habe ein neues Billy-Regal von IKEA gekauft und brauche jemanden, der mir beim Aufbau hilft. Das Regal ist 80cm breit und 200cm hoch.', district: 'Mitte', status: 'open', createdAt: new Date(Date.now() - 2*60*60*1000), offers: [] },
+            { id: 'r2', userId: 'u3', title: 'Einkaufshilfe im Supermarkt', category: 'Einkaufen', description: 'Wegen einer Operation kann ich momentan nicht schwer tragen. Bräuchte jemanden, der mir beim Einkaufen hilft und die Taschen trägt.', district: 'Neukölln', status: 'open', createdAt: new Date(Date.now() - 5*60*60*1000), offers: [] },
+            { id: 'r3', userId: 'u5', title: 'Transport von Umzugskartons', category: 'Transport', description: 'Ich ziehe um und brauche Hilfe beim Transport von ca. 15 Umzugskartons vom 3. Stock zum Transporter.', district: 'Prenzlauer Berg', status: 'open', createdAt: new Date(Date.now() - 8*60*60*1000), offers: [] },
+            { id: 'r4', userId: 'u1', title: 'Garten umgraben für Gemüsebeet', category: 'Gartenarbeit', description: 'Ich möchte ein kleines Gemüsebeet anlegen und brauche Hilfe beim Umgraben des Bodens. ca. 3m² Fläche.', district: 'Mitte', status: 'accepted', createdAt: new Date(Date.now() - 24*60*60*1000), offers: [{ userId: 'u2', message: 'Ich helfe gerne! Habe Erfahrung mit Gartenarbeit.', accepted: true }] },
+            { id: 'r5', userId: 'u4', title: 'Möbel aufbauen - IKEA Kommode', category: 'Handwerk', description: 'Habe eine neue Kommode gekauft und schaffe den Aufbau nicht allein. Brauche jemanden mit Werkzeug.', district: 'Friedrichshain', status: 'completed', createdAt: new Date(Date.now() - 3*24*60*60*1000), offers: [{ userId: 'u2', message: 'Kein Problem, ich komme vorbei!', accepted: true }], rating: 5 }
+        ];
+
+        const mockChats = {};
+        const mockReviews = [
+            { fromUserId: 'u1', toUserId: 'u2', rating: 5, comment: 'Sehr zuverlässig und freundlich!', date: new Date(Date.now() - 7*24*60*60*1000) },
+            { fromUserId: 'u3', toUserId: 'u2', rating: 5, comment: 'Super Hilfe, jederzeit wieder!', date: new Date(Date.now() - 14*24*60*60*1000) }
+        ];
+
+        // Load data from localStorage or use mock data
+        let users = JSON.parse(localStorage.getItem('kiez_users')) || [...mockUsers];
+        let requests = JSON.parse(localStorage.getItem('kiez_requests')) || [...mockRequests];
+        let chats = JSON.parse(localStorage.getItem('kiez_chats')) || {};
+        let reviews = JSON.parse(localStorage.getItem('kiez_reviews')) || [...mockReviews];
+
+        function saveData() {
+            localStorage.setItem('kiez_users', JSON.stringify(users));
+            localStorage.setItem('kiez_requests', JSON.stringify(requests));
+            localStorage.setItem('kiez_chats', JSON.stringify(chats));
+            localStorage.setItem('kiez_reviews', JSON.stringify(reviews));
+        }
+
+        // ==================== AUTH ====================
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function login() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            const user = users.find(u => u.email === email && u.password === password);
+            
+            if (user) {
+                currentUser = user;
+                showMainApp();
+                showNotification('Erfolgreich angemeldet!', 'success');
+            } else {
+                showNotification('E-Mail oder Passwort falsch', 'error');
+            }
+        }
+
+        function register() {
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const phone = document.getElementById('registerPhone').value;
+            const district = document.getElementById('registerDistrict').value;
+            const password = document.getElementById('registerPassword').value;
+            
+            if (!name || !email || !phone || !district || !password) {
+                showNotification('Bitte alle Felder ausfüllen', 'error');
+                return;
+            }
+            
+            if (users.find(u => u.email === email)) {
+                showNotification('E-Mail bereits registriert', 'error');
+                return;
+            }
+            
+            const newUser = {
+                id: 'u' + (users.length + 1),
+                name,
+                email,
+                phone,
+                district,
+                password,
+                rating: 0,
+                helpsGiven: 0,
+                helpsReceived: 0
+            };
+            
+            users.push(newUser);
+            saveData();
+            
+            currentUser = newUser;
+            showMainApp();
+            showNotification('Konto erfolgreich erstellt!', 'success');
+        }
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('mainHeader').style.display = 'none';
+            document.getElementById('mainNav').style.display = 'none';
+            document.getElementById('newRequestFab').style.display = 'none';
+            showScreen('loginScreen');
+        }
+
+        function showMainApp() {
+            document.getElementById('mainHeader').style.display = 'flex';
+            document.getElementById('mainNav').style.display = 'flex';
+            document.getElementById('newRequestFab').style.display = 'flex';
+            document.getElementById('userInfo').textContent = currentUser.name + ' (' + currentUser.district + ')';
+            
+            showScreen('homeScreen');
+            switchTab('home');
+        }
+
+        // ==================== NAVIGATION ====================
+        function switchTab(tabId) {
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            document.querySelector(`[data-tab="${tabId}"]`).classList.add('active');
+            
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            
+            const screenMap = {
+                'home': 'homeScreen',
+                'myrequests': 'myrequestsScreen',
+                'offers': 'offersScreen',
+                'profile': 'profileScreen'
+            };
+            
+            document.getElementById(screenMap[tabId]).classList.add('active');
+            
+            if (tabId === 'home') renderRequests();
+            if (tabId === 'myrequests') renderMyRequests();
+            if (tabId === 'offers') renderMyOffers();
+            if (tabId === 'profile') renderProfile();
+        }
+
+        // ==================== REQUESTS ====================
+        function filterRequests(category) {
+            currentFilter = category;
+            document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+            event.target.classList.add('active');
+            renderRequests();
+        }
+
+        function renderRequests() {
+            const container = document.getElementById('requestsList');
+            let filtered = requests.filter(r => r.status === 'open' || r.status === 'accepted');
+            
+            if (currentFilter !== 'all') {
+                filtered = filtered.filter(r => r.category === currentFilter);
+            }
+            
+            // Exclude own requests
+            filtered = filtered.filter(r => r.userId !== currentUser?.id);
+            
+            if (filtered.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📭</div><p>Keine Hilfsanfragen gefunden</p></div>';
+                return;
+            }
+            
+            container.innerHTML = filtered.map(r => {
+                const user = users.find(u => u.id === r.userId);
+                const timeAgo = getTimeAgo(r.createdAt);
+                return `
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">${r.title}</div>
+                            <span class="card-category">${r.category}</span>
+                        </div>
+                        <div class="card-meta">
+                            <span>📍 ${r.district}</span>
+                            <span>🕐 ${timeAgo}</span>
+                            <span>👤 ${user?.name || 'Unbekannt'}</span>
+                        </div>
+                        <div class="card-description">${r.description}</div>
+                        <div class="card-actions">
+                            <button class="btn btn-primary" onclick="viewRequest('${r.id}')">Details</button>
+                            <button class="btn btn-success" onclick="openOfferModal('${r.id}')">Helfen</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderMyRequests() {
+            const container = document.getElementById('myRequestsList');
+            const myRequests = requests.filter(r => r.userId === currentUser?.id);
+            
+            if (myRequests.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📝</div><p>Du hast noch keine Hilfsanfragen gestellt</p></div>';
+                return;
+            }
+            
+            container.innerHTML = myRequests.map(r => {
+                const statusClass = r.status === 'open' ? 'status-open' : r.status === 'accepted' ? 'status-accepted' : 'status-completed';
+                const statusText = r.status === 'open' ? 'Offen' : r.status === 'accepted' ? 'In Bearbeitung' : 'Abgeschlossen';
+                const timeAgo = getTimeAgo(r.createdAt);
+                
+                let offersHtml = '';
+                if (r.offers && r.offers.length > 0) {
+                    offersHtml = '<div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid #eee;"><h4 style="margin-bottom: 12px;">Angebote:</h4>' + 
+                        r.offers.map(o => {
+                            const offerUser = users.find(u => u.id === o.userId);
+                            return `
+                                <div class="offer-card">
+                                    <div class="offer-header">
+                                        <div class="offer-user">
+                                            <div class="offer-avatar">${offerUser?.name?.charAt(0) || '?'}</div>
+                                            <div>
+                                                <div style="font-weight: 600;">${offerUser?.name || 'Unbekannt'}</div>
+                                                <div style="font-size: 14px; color: #666;">${offerUser?.rating || '-'}/5 ⭐</div>
+                                            </div>
+                                        </div>
+                                        ${o.accepted ? '<span class="status-badge status-accepted">Angenommen</span>' : ''}
+                                    </div>
+                                    <p>${o.message}</p>
+                                    ${!o.accepted ? `<div style="margin-top: 12px;"><button class="btn btn-success" onclick="acceptOffer('${r.id}', '${o.userId}')">Annehmen</button></div>` : ''}
+                                </div>
+                            `;
+                        }).join('') + '</div>';
+                }
+                
+                return `
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">${r.title}</div>
+                            <span class="status-badge ${statusClass}">${statusText}</span>
+                        </div>
+                        <div class="card-meta">
+                            <span>📂 ${r.category}</span>
+                            <span>🕐 ${timeAgo}</span>
+                        </div>
+                        <div class="card-description">${r.description}</div>
+                        ${r.status === 'completed' && !r.rating ? `<button class="btn btn-primary" onclick="openRatingModal('${r.id}')">Bewertung abgeben</button>` : ''}
+                        ${offersHtml}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderMyOffers() {
+            const container = document.getElementById('myOffersList');
+            const myOffers = requests.filter(r => r.offers && r.offers.some(o => o.userId === currentUser?.id));
+            
+            if (myOffers.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🤝</div><p>Du hast noch keine Angebote gemacht</p></div>';
+                return;
+            }
+            
+            container.innerHTML = myOffers.map(r => {
+                const offer = r.offers.find(o => o.userId === currentUser?.id);
+                const requestUser = users.find(u => u.id === r.userId);
+                const statusClass = r.status === 'completed' ? 'status-completed' : offer?.accepted ? 'status-accepted' : 'status-open';
+                const statusText = r.status === 'completed' ? 'Abgeschlossen' : offer?.accepted ? 'Angenommen' : 'Ausstehend';
+                
+                return `
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">${r.title}</div>
+                            <span class="status-badge ${statusClass}">${statusText}</span>
+                        </div>
+                        <div class="card-meta">
+                            <span>👤 ${requestUser?.name || 'Unbekannt'}</span>
+                            <span>📂 ${r.category}</span>
+                        </div>
+                        <p>Dein Angebot: ${offer.message}</p>
+                        ${offer?.accepted && r.status !== 'completed' ? `<div style="margin-top: 12px;"><button class="btn btn-primary" onclick="openChat('${r.userId}')">Nachricht schreiben</button><button class="btn btn-success" onclick="completeRequest('${r.id}')" style="margin-left: 12px;">Als erledigt markieren</button></div>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==================== REQUEST DETAIL ====================
+        function viewRequest(requestId) {
+            currentRequestId = requestId;
+            const request = requests.find(r => r.id === requestId);
+            const user = users.find(u => u.id === request.userId);
+            
+            document.getElementById('requestDetailContent').innerHTML = `
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">${request.title}</div>
+                        <span class="card-category">${request.category}</span>
+                    </div>
+                    <div class="card-meta">
+                        <span>📍 ${request.district}</span>
+                        <span>🕐 ${getTimeAgo(request.createdAt)}</span>
+                    </div>
+                    <div style="margin-bottom: 16px;">
+                        <strong>Von:</strong> ${user?.name || 'Unbekannt'} (${user?.rating || '-'}/5 ⭐)
+                    </div>
+                    <div class="card-description">${request.description}</div>
+                    <div class="card-actions">
+                        <button class="btn btn-success" onclick="openOfferModal('${requestId}')">Helfen</button>
+                    </div>
+                </div>
+            `;
+            
+            showScreen('requestDetailScreen');
+        }
+
+        // ==================== OFFERS ====================
+        function openOfferModal(requestId) {
+            currentRequestId = requestId;
+            document.getElementById('offerMessage').value = '';
+            document.getElementById('newOfferModal').classList.add('active');
+        }
+
+        function createOffer() {
+            const message = document.getElementById('offerMessage').value;
+            
+            if (!message) {
+                showNotification('Bitte eine Nachricht eingeben', 'error');
+                return;
+            }
+            
+            const request = requests.find(r => r.id === currentRequestId);
+            if (!request.offers) request.offers = [];
+            
+            request.offers.push({
+                userId: currentUser.id,
+                message: message,
+                accepted: false
+            });
+            
+            saveData();
+            closeModal('newOfferModal');
+            showNotification('Angebot abgeben!', 'success');
+        }
+
+        function acceptOffer(requestId, helperUserId) {
+            const request = requests.find(r => r.id === requestId);
+            const offer = request.offers.find(o => o.userId === helperUserId);
+            offer.accepted = true;
+            request.status = 'accepted';
+            
+            // Update user stats
+            const helper = users.find(u => u.id === helperUserId);
+            if (helper) helper.helpsGiven++;
+            
+            const requestUser = users.find(u => u.id === request.userId);
+            if (requestUser) requestUser.helpsReceived++;
+            
+            saveData();
+            renderMyRequests();
+            showNotification('Angebot angenommen!', 'success');
+        }
+
+        // ==================== NEW REQUEST ====================
+        function showNewRequestModal() {
+            document.getElementById('newRequestTitle').value = '';
+            document.getElementById('newRequestCategory').value = 'Handwerk';
+            document.getElementById('newRequestDescription').value = '';
+            document.getElementById('newRequestModal').classList.add('active');
+        }
+
+        function createRequest() {
+            const title = document.getElementById('newRequestTitle').value;
+            const category = document.getElementById('newRequestCategory').value;
+            const description = document.getElementById('newRequestDescription').value;
+            
+            if (!title || !description) {
+                showNotification('Bitte Titel und Beschreibung ausfüllen', 'error');
+                return;
+            }
+            
+            const newRequest = {
+                id: 'r' + (requests.length + 1),
+                userId: currentUser.id,
+                title,
+                category,
+                description,
+                district: currentUser.district,
+                status: 'open',
+                createdAt: new Date(),
+                offers: []
+            };
+            
+            requests.push(newRequest);
+            saveData();
+            closeModal('newRequestModal');
+            showNotification('Hilfsanfrage erstellt!', 'success');
+            switchTab('myrequests');
+        }
+
+        // ==================== CHAT ====================
+        function openChat(partnerId) {
+            currentChatPartner = partnerId;
+            const partner = users.find(u => u.id === partnerId);
+            
+            document.getElementById('chatPartnerName').textContent = partner?.name || 'Unbekannt';
+            
+            // Initialize chat if not exists
+            const chatKey = [currentUser.id, partnerId].sort().join('_');
+            if (!chats[chatKey]) chats[chatKey] = [];
+            
+            renderChatMessages();
+            showScreen('chatScreen');
+        }
+
+        function renderChatMessages() {
+            const container = document.getElementById('chatMessages');
+            const chatKey = [currentUser.id, currentChatPartner].sort().join('_');
+            const messages = chats[chatKey] || [];
+            
+            container.innerHTML = messages.map(m => `
+                <div class="chat-message ${m.senderId === currentUser.id ? 'sent' : 'received'}">
+                    <div class="chat-message-bubble">${m.text}</div>
+                    <div class="chat-message-time">${formatTime(m.timestamp)}</div>
+                </div>
+            `).join('');
+            
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+            
+            if (!text) return;
+            
+            const chatKey = [currentUser.id, currentChatPartner].sort().join('_');
+            if (!chats[chatKey]) chats[chatKey] = [];
+            
+            chats[chatKey].push({
+                senderId: currentUser.id,
+                text: text,
+                timestamp: new Date()
+            });
+            
+            saveData();
+            input.value = '';
+            renderChatMessages();
+        }
+
+        function handleChatKeypress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function goBack() {
+            switchTab('home');
+        }
+
+        // ==================== RATING ====================
+        function openRatingModal(requestId) {
+            currentRequestId = requestId;
+            const request = requests.find(r => r.id === requestId);
+            const helperUserId = request.offers.find(o => o.accepted)?.userId;
+            const helper = users.find(u => u.id === helperUserId);
+            
+            currentRatingTarget = helperUserId;
+            document.getElementById('ratingUserName').textContent = helper?.name || 'dem Helfer';
+            selectedRating = 0;
+            updateRatingStars();
+            
+            showScreen('ratingScreen');
+        }
+
+        function setRating(rating) {
+            selectedRating = rating;
+            updateRatingStars();
+        }
+
+        function updateRatingStars() {
+            document.querySelectorAll('.rating-star').forEach((star, index) => {
+                star.classList.toggle('active', index < selectedRating);
+            });
+        }
+
+        function submitRating() {
+            if (selectedRating === 0) {
+                showNotification('Bitte eine Bewertung auswählen', 'error');
+                return;
+            }
+            
+            const comment = document.getElementById('ratingComment').value;
+            const request = requests.find(r => r.id === currentRequestId);
+            
+            // Add review
+            reviews.push({
+                fromUserId: currentUser.id,
+                toUserId: currentRatingTarget,
+                rating: selectedRating,
+                comment: comment,
+                date: new Date()
+            });
+            
+            // Update request as rated
+            request.rating = selectedRating;
+            request.status = 'completed';
+            
+            // Update user rating
+            const targetUser = users.find(u => u.id === currentRatingTarget);
+            if (targetUser) {
+                const userReviews = reviews.filter(r => r.toUserId === currentRatingTarget);
+                const avgRating = userReviews.reduce((sum, r) => sum + r.rating, 0) / userReviews.length;
+                targetUser.rating = Math.round(avgRating * 10) / 10;
+            }
+            
+            saveData();
+            showNotification('Bewertung abgeben!', 'success');
+            switchTab('myrequests');
+        }
+
+        // ==================== PROFILE ====================
+        function renderProfile() {
+            document.getElementById('profileAvatar').textContent = currentUser.name.charAt(0);
+            document.getElementById('profileName').textContent = currentUser.name;
+            document.getElementById('profileMeta').textContent = currentUser.district + ' • ' + currentUser.email;
+            document.getElementById('statHelpsGiven').textContent = currentUser.helpsGiven;
+            document.getElementById('statHelpsReceived').textContent = currentUser.helpsReceived;
+            document.getElementById('statRating').textContent = currentUser.rating > 0 ? currentUser.rating + ' ⭐' : '-';
+            
+            // Render reviews
+            const myReviews = reviews.filter(r => r.toUserId === currentUser.id);
+            const container = document.getElementById('reviewsList');
+            
+            if (myReviews.length === 0) {
+                container.innerHTML = '<p style="color: #999;">Noch keine Bewertungen</p>';
+                return;
+            }
+            
+            container.innerHTML = myReviews.map(r => {
+                const fromUser = users.find(u => u.id === r.fromUserId);
+                return `
+                    <div style="padding: 12px 0; border-bottom: 1px solid #eee;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                            <strong>${fromUser?.name || 'Unbekannt'}</strong>
+                            <span style="color: #F39C12;">${'★'.repeat(r.rating)}</span>
+                        </div>
+                        <p style="color: #666; font-size: 14px;">${r.comment || 'Kein Kommentar'}</p>
+                        <p style="color: #999; font-size: 12px; margin-top: 4px;">${formatDate(r.date)}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function completeRequest(requestId) {
+            const request = requests.find(r => r.id === requestId);
+            request.status = 'completed';
+            saveData();
+            renderMyOffers();
+            showNotification('Anfrage als erledigt markiert!', 'success');
+        }
+
+        // ==================== UTILITIES ====================
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function showNotification(message, type) {
+            const container = document.getElementById('notificationContainer');
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            container.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        function getTimeAgo(date) {
+            const now = new Date();
+            const diff = now - new Date(date);
+            const hours = Math.floor(diff / (1000 * 60 * 60));
+            const days = Math.floor(hours / 24);
+            
+            if (days > 0) return 'vor ' + days + ' Tag' + (days > 1 ? 'en' : '');
+            if (hours > 0) return 'vor ' + hours + ' Stunde' + (hours > 1 ? 'n' : '');
+            return 'gerade eben';
+        }
+
+        function formatTime(date) {
+            return new Date(date).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function formatDate(date) {
+            return new Date(date).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        }
+
+        // Initialize
+        saveData();
+    </script>
+</body>
+</html>

@@ -5,12 +5,12 @@ Lese die folgenden Dateien
 - Solution_Design.md
 - System_Design.md
 - SE-01.md
-...
-- SE-nn.md
+- SE-02.md
+- SE-03.md
+- SE-04.md
 
 Dein zusätzlicher Input lautet:
-- ABC
-- DEF
+- Der Betrieb erfolgt auf meinem Windows Laptop
 
 
 ## Hinweise zur Nutzung dieses Prompts
