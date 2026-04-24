@@ -5,7 +5,7 @@ Lese die folgenden Dateien
 - "00 Digital Design Brief/Template_Digital_Design_Brief.md"
 
 Input zum Projekt:
-- ...
+- ... coshi
 - ...
 
 
