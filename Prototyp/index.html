@@ -13,7 +13,7 @@
         }
 
         :root {
-            --primary: #4A90D9;
+            --primary: hsl(20, 65%, 57%);
             --primary-dark: #3A7BC8;
             --secondary: #6BB772;
             --danger: #E74C3C;
@@ -635,6 +635,7 @@
         <div class="nav-tab active" data-tab="home" onclick="switchTab('home')">Hilfsanfragen</div>
         <div class="nav-tab" data-tab="myrequests" onclick="switchTab('myrequests')">Meine Anfragen</div>
         <div class="nav-tab" data-tab="offers" onclick="switchTab('offers')">Meine Angebote</div>
+        <div class="nav-tab" data-tab="inbox" onclick="switchTab('inbox')">Posteingang</div>
         <div class="nav-tab" data-tab="profile" onclick="switchTab('profile')">Profil</div>
     </nav>
 
@@ -733,6 +734,12 @@
     <div class="screen" id="offersScreen">
         <h2 style="margin-bottom: 20px;">Meine Angebote</h2>
         <div id="myOffersList"></div>
+    </div>
+
+    <!-- Inbox Screen -->
+    <div class="screen" id="inboxScreen">
+        <h2 style="margin-bottom: 20px;">Posteingang</h2>
+        <div id="inboxList"></div>
     </div>
 
     <!-- Profile Screen -->
@@ -891,6 +898,12 @@
             { fromUserId: 'u3', toUserId: 'u2', rating: 5, comment: 'Super Hilfe, jederzeit wieder!', date: new Date(Date.now() - 14*24*60*60*1000) }
         ];
 
+        // Mock inbox messages
+        const mockInbox = [
+            { id: 'm1', fromUserId: 'u2', toUserId: 'u1', subject: 'Angebot für Regal', preview: 'Hallo Maria, ich kann dir beim Regalaufbau helfen...', text: 'Hallo Maria,\n\nich kann dir beim Regalaufbau helfen. Ich habe Erfahrung mit IKEA-Möbeln und bin nächste Woche verfügbar.\n\nViele Grüße\nHeinrich', date: new Date(Date.now() - 1*60*60*1000), read: false },
+            { id: 'm2', fromUserId: 'u3', toUserId: 'u1', subject: 'Danke für die Hilfe!', preview: 'Vielen Dank für deine schnelle Hilfe beim Einkaufen...', text: 'Hallo Maria,\n\nvielen Dank für deine schnelle Hilfe beim Einkaufen gestern! Die Taschen waren echt schwer.\n\nViele Grüße\nAnna', date: new Date(Date.now() - 24*60*60*1000), read: true }
+        ];
+
         // Load data from localStorage or use mock data
         let users = JSON.parse(localStorage.getItem('kiez_users')) || [...mockUsers];
         let requests = JSON.parse(localStorage.getItem('kiez_requests')) || [...mockRequests];
@@ -991,6 +1004,7 @@
                 'home': 'homeScreen',
                 'myrequests': 'myrequestsScreen',
                 'offers': 'offersScreen',
+                'inbox': 'inboxScreen',
                 'profile': 'profileScreen'
             };
             
@@ -999,6 +1013,7 @@
             if (tabId === 'home') renderRequests();
             if (tabId === 'myrequests') renderMyRequests();
             if (tabId === 'offers') renderMyOffers();
+            if (tabId === 'inbox') renderInbox();
             if (tabId === 'profile') renderProfile();
         }
 
